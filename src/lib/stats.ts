@@ -1,20 +1,19 @@
+import { isDateKey } from "./dates";
+
 export const CATEGORIES = ["STRENGTH", "CARDIO", "BALANCE", "FLEXIBILITY"] as const;
 
 const DAY_NAMES = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
 const DAY_MS = 86_400_000;
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 export type DayRow = { day: string; category: string; total: number; done: number };
-export type ExerciseRow = { name: string; category: string; count: number };
+export type ExerciseRow = { id: string; name: string; category: string; count: number };
 
 const keyOf = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 const msOf = (key: string) => Date.parse(`${key}T00:00:00Z`);
 
 export function resolveToday(param: string | null): string {
-  return param && DATE_RE.test(param) && !isNaN(msOf(param))
-    ? param
-    : new Date().toISOString().slice(0, 10);
+  return isDateKey(param) ? param : new Date().toISOString().slice(0, 10);
 }
 
 export function resolveMonth(param: string | null, todayKey: string): string {
@@ -82,14 +81,23 @@ export function buildStats(
   });
 
   const isActive = (ms: number) => (byDay.get(keyOf(ms))?.done ?? 0) > 0;
-  let streak = 0;
-  while (streak < 365 && isActive(todayMs - streak * DAY_MS)) streak++;
   let previousStreak = 0;
   while (previousStreak < 364 && isActive(todayMs - (previousStreak + 1) * DAY_MS)) previousStreak++;
+  // Hari ini belum berakhir, jadi streak dari kemarin masih berlaku.
+  const streak = previousStreak + (isActive(todayMs) ? 1 : 0);
 
-  const allExercises = exerciseRows.map((e) => ({ name: e.name, count: e.count }));
+  // Satu latihan bisa muncul di beberapa baris bila kategorinya pernah diganti.
+  const byExercise = new Map<string, { name: string; count: number }>();
   const categoryCount: Record<string, number> = {};
-  for (const e of exerciseRows) categoryCount[e.category] = (categoryCount[e.category] ?? 0) + e.count;
+  for (const e of exerciseRows) {
+    const entry = byExercise.get(e.id) ?? { name: e.name, count: 0 };
+    entry.count += e.count;
+    byExercise.set(e.id, entry);
+    categoryCount[e.category] = (categoryCount[e.category] ?? 0) + e.count;
+  }
+  const allExercises = [...byExercise.values()].sort(
+    (a, b) => b.count - a.count || a.name.localeCompare(b.name)
+  );
 
   return {
     streak,

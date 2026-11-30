@@ -5,9 +5,9 @@ import { ChevronDown, Pause, Play, Plus, Pencil, RefreshCw, Square, Timer, Trash
 import { useTimerAudio } from "./TimerAudioProvider";
 
 const FALLBACK_AUDIO: TimerAudio = {
-  fileName: "timer.mp3",
-  name: "timer",
-  src: "/audio/timer.mp3",
+  fileName: "timer-1.wav",
+  name: "timer 1",
+  src: "/audio/timer-1.wav",
 };
 const DEFAULT_SECONDS = 5 * 60;
 const STORAGE_PREFIX = "dailyfit-workout-timer";
@@ -96,6 +96,7 @@ export function WorkoutTimer({ userKey }: WorkoutTimerProps) {
   >(null);
   const [presetModalName, setPresetModalName] = useState("");
   const [presetModalDuration, setPresetModalDuration] = useState(DEFAULT_SECONDS);
+  const [restoredKey, setRestoredKey] = useState<string | null>(null);
   const storageKey = `${STORAGE_PREFIX}:${userKey ?? "guest"}`;
   const presetStorageKey = `${PRESET_STORAGE_PREFIX}:${userKey ?? "guest"}`;
   const selectedPreset = presets.find((p) => p.id === selectedPresetId) ?? null;
@@ -112,15 +113,13 @@ export function WorkoutTimer({ userKey }: WorkoutTimerProps) {
     Math.min(100, (secondsLeft / duration) * 100)
   );
 
-  const selectedAudioName = useMemo(
-    () => audios.find((a) => a.src === audioSrc)?.name ?? "timer",
-    [audioSrc, audios]
-  );
-
   // ─── Restore from localStorage ───────────────────────────────────────────
+  // localStorage baru bisa dibaca setelah mount, jadi state dipulihkan di sini.
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(storageKey);
+      setRestoredKey(storageKey);
       if (!saved) return;
       const parsed = JSON.parse(saved) as StoredTimer;
       const nextSecondsLeft = parsed.isRunning
@@ -136,6 +135,7 @@ export function WorkoutTimer({ userKey }: WorkoutTimerProps) {
       window.localStorage.removeItem(storageKey);
     }
   }, [storageKey]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   // ─── Fetch audio options ──────────────────────────────────────────────────
   useEffect(() => {
@@ -157,6 +157,7 @@ export function WorkoutTimer({ userKey }: WorkoutTimerProps) {
 
   // ─── Persist to localStorage ─────────────────────────────────────────────
   useEffect(() => {
+    if (restoredKey !== storageKey) return;
     const payload: StoredTimer = {
       duration,
       secondsLeft,
@@ -166,12 +167,13 @@ export function WorkoutTimer({ userKey }: WorkoutTimerProps) {
       audioSrc,
     };
     window.localStorage.setItem(storageKey, JSON.stringify(payload));
-  }, [audioSrc, deadline, duration, hasAlarmed, isRunning, secondsLeft, storageKey]);
+  }, [audioSrc, deadline, duration, hasAlarmed, isRunning, restoredKey, secondsLeft, storageKey]);
 
   // ─── Load presets ──────────────────────────────────────────────────────
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(presetStorageKey);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       if (saved) setPresets(JSON.parse(saved));
     } catch {
       window.localStorage.removeItem(presetStorageKey);
@@ -190,16 +192,9 @@ export function WorkoutTimer({ userKey }: WorkoutTimerProps) {
   // ─── Alarm — presisi ke deadline, bukan ikut ritme tick 1 detik ──────────
   useEffect(() => {
     if (!isRunning || hasAlarmed || deadline === null) return;
-    const msLeft = deadline - Date.now();
-
-    if (msLeft <= 0) {
-      setHasAlarmed(true);
-      return;
-    }
-
     const id = window.setTimeout(() => {
       setHasAlarmed(true);
-    }, msLeft);
+    }, Math.max(0, deadline - Date.now()));
 
     return () => window.clearTimeout(id);
   }, [deadline, hasAlarmed, isRunning]);

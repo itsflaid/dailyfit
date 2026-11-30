@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Dumbbell, X } from "lucide-react";
 import { motion } from "framer-motion";
@@ -15,25 +15,23 @@ interface Props {
   initial?: Plan | null;
 }
 
-export function PlanModal({ open, onClose, onSaved, initial }: Props) {
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [saving, setSaving] = useState(false);
+export function PlanModal(props: Props) {
+  if (!props.open) return null;
+  return <PlanForm key={props.initial?.id ?? "new"} {...props} />;
+}
 
-  useEffect(() => {
-    if (open) {
-      setTitle(initial?.title ?? "");
-      setDescription(initial?.description ?? "");
-      setSelectedIds(initial?.items?.map((i) => i.exerciseId) ?? []);
-    }
-  }, [open, initial]);
+function PlanForm({ onClose, onSaved, initial }: Props) {
+  const [title, setTitle] = useState(initial?.title ?? "");
+  const [description, setDescription] = useState(initial?.description ?? "");
+  const [selectedIds, setSelectedIds] = useState<string[]>(
+    () => initial?.items?.map((i) => i.exerciseId) ?? []
+  );
+  const [saving, setSaving] = useState(false);
 
   const { data: exercises } = useQuery<Exercise[]>({
     queryKey: ["exercises"],
     queryFn: () => fetchJson<Exercise[]>("/api/exercises"),
     staleTime: 5 * 60_000,
-    enabled: open,
   });
 
   const toggle = (id: string) => {
@@ -50,16 +48,14 @@ export function PlanModal({ open, onClose, onSaved, initial }: Props) {
       method: initial ? "PUT" : "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ title, description, exerciseIds: selectedIds }),
-    });
+    }).catch(() => null);
 
     setSaving(false);
-    if (!res.ok) return toast.error("Gagal menyimpan");
+    if (!res?.ok) return toast.error("Gagal menyimpan");
     toast.success(initial ? "Rencana diperbarui!" : "Rencana dibuat!");
     onClose();
     onSaved();
   };
-
-  if (!open) return null;
 
   const inputStyle = {
     border: "1.5px solid rgba(0,0,0,0.1)",
@@ -98,6 +94,7 @@ export function PlanModal({ open, onClose, onSaved, initial }: Props) {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Contoh: Latihan Pagi"
+            maxLength={100}
             className="w-full rounded-xl px-4 py-2.5 text-sm outline-none transition"
             style={inputStyle}
             onFocus={(e) => (e.target.style.borderColor = "#C41230")}
@@ -111,6 +108,7 @@ export function PlanModal({ open, onClose, onSaved, initial }: Props) {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Deskripsi singkat..."
+            maxLength={500}
             rows={2}
             className="w-full rounded-xl px-4 py-2.5 text-sm outline-none transition resize-none"
             style={inputStyle}

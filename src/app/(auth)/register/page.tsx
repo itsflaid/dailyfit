@@ -6,6 +6,7 @@ import { signIn } from "next-auth/react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { Eye, EyeOff } from "lucide-react";
+import { isValidPassword, PASSWORD_RULE } from "@/lib/password";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -17,18 +18,18 @@ export default function RegisterPage() {
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (password.length < 8) return toast.error("Password minimal 8 karakter");
+    if (!isValidPassword(password)) return toast.error(PASSWORD_RULE);
     setLoading(true);
 
     const res = await fetch("/api/auth/register", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name, email, password }),
-    });
+    }).catch(() => null);
 
-    if (!res.ok) {
-      const data = await res.json();
-      toast.error(data.message ?? "Registrasi gagal");
+    if (!res?.ok) {
+      const data = await res?.json().catch(() => null);
+      toast.error(data?.message ?? "Registrasi gagal");
       setLoading(false);
       return;
     }
@@ -67,6 +68,7 @@ export default function RegisterPage() {
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Nama lengkap"
+          maxLength={100}
           required
           className="w-full px-4 py-[14px] rounded-[11px] text-[0.92rem] font-medium bg-white outline-none transition"
           style={inputStyle}

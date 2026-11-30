@@ -1,5 +1,4 @@
 import { StyleSheet, Font } from "@react-pdf/renderer";
-import { ExerciseCategory } from "@prisma/client";
 import { join } from "node:path";
 
 const fontDir = join(process.cwd(), "public/fonts");
@@ -7,8 +6,8 @@ const fontDir = join(process.cwd(), "public/fonts");
 Font.register({
   family: "DM Sans",
   fonts: [
-    { src: join(fontDir, "DMSansVariable.ttf"), fontWeight: 400 },
-    { src: join(fontDir, "DMSansVariable.ttf"), fontWeight: 700 },
+    { src: join(fontDir, "DMSans-Regular.ttf"), fontWeight: 400 },
+    { src: join(fontDir, "DMSans-Bold.ttf"), fontWeight: 700 },
   ],
 });
 Font.register({
@@ -23,16 +22,16 @@ export const OFF = "#F6F4F1";
 
 export const CATEGORY_TINT: Record<string, string> = {
   STRENGTH: "#FBE7EA",
-  CARDIO: "#E7EEFD",
-  BALANCE: "#E5F5EA",
-  FLEXIBILITY: "#F3E8FC",
+  CARDIO: "#FDEBDD",
+  BALANCE: "#E7EEFD",
+  FLEXIBILITY: "#E5F5EA",
 };
 
 export const CATEGORY_COLOR: Record<string, string> = {
   STRENGTH: "#C41230",
-  CARDIO: "#2563EB",
-  BALANCE: "#16A34A",
-  FLEXIBILITY: "#9333EA",
+  CARDIO: "#EA580C",
+  BALANCE: "#2563EB",
+  FLEXIBILITY: "#16A34A",
 };
 
 export const WEEKDAY = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
@@ -78,7 +77,7 @@ export const styles = StyleSheet.create({
   colExercise: { width: "50%" },
   colCategory: { width: "27%" },
   colAmount: { width: "23%", textAlign: "right" },
-  exerciseNameCell: { fontSize: 9, color: INK, fontWeight: 600 },
+  exerciseNameCell: { fontSize: 9, color: INK },
   amountCell: { fontSize: 9, color: INK, fontWeight: 700, textAlign: "right" },
   categoryBadge: { alignSelf: "flex-start", borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2 },
   categoryBadgeText: { fontSize: 7, fontWeight: 700 },
