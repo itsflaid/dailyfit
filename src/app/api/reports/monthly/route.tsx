@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { resolveToday } from "@/lib/stats";
 import { renderToBuffer } from "@react-pdf/renderer";
+import { hitRateLimit, RATE_LIMITS, tooManyRequests } from "@/lib/rate-limit";
 import { getMonthlyReportData } from "@/lib/reports/monthly";
 import { MonthlyReportPdf } from "@/lib/reports/MonthlyReportPdf";
 
@@ -15,6 +16,10 @@ export async function GET(req: Request) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
     }
 
+    // Rendering PDF memakai CPU: batasi agar tidak bisa dipakai untuk DoS.
+    const retryAfter = await hitRateLimit(RATE_LIMITS.report, session.user.id);
+    if (retryAfter) return tooManyRequests(retryAfter);
+
     const today = resolveToday(new URL(req.url).searchParams.get("today"));
     const data = await getMonthlyReportData(session.user.id, session.user.name ?? "Pengguna", today);
     const buffer = await renderPdf(data);
@@ -25,6 +30,7 @@ export async function GET(req: Request) {
       headers: {
         "Content-Type": "application/pdf",
         "Content-Disposition": `attachment; filename="${filename}"`,
+        "Cache-Control": "private, no-store",
       },
     });
   } catch (error) {

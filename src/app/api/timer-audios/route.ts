@@ -4,6 +4,10 @@ import { NextResponse } from "next/server";
 
 const AUDIO_EXTENSIONS = new Set([".mp3", ".wav", ".ogg", ".m4a", ".aac"]);
 
+// Daftar file statis: dibaca sekali saat build, bukan setiap request.
+export const dynamic = "force-static";
+export const revalidate = 3600;
+
 function toTitle(fileName: string) {
   return path
     .basename(fileName, path.extname(fileName))
@@ -27,7 +31,10 @@ export async function GET() {
         src: `/audio/${encodeURIComponent(file.name)}`,
       }));
 
-    return NextResponse.json({ audios });
+    return NextResponse.json(
+      { audios },
+      { headers: { "Cache-Control": "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400" } }
+    );
   } catch {
     return NextResponse.json({ audios: [] });
   }

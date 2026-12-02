@@ -8,6 +8,7 @@ export const RATE_LIMITS = {
   loginIp: { scope: "login-ip", limit: 30, windowSeconds: 15 * 60 },
   register: { scope: "register", limit: 5, windowSeconds: 60 * 60 },
   password: { scope: "password", limit: 5, windowSeconds: 15 * 60 },
+  report: { scope: "report", limit: 10, windowSeconds: 60 * 60 },
 } satisfies Record<string, Rule>;
 
 // Di Vercel header ini diisi platform. Di server sendiri, pastikan reverse proxy menimpanya.
