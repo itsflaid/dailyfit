@@ -263,8 +263,8 @@ export default function StatsPage() {
       </motion.div>
 
       <motion.div variants={cardVariants} className="space-y-4">
-        <ActivityHeatmap selectedDate={activeLogDate} onSelectDate={selectLogDate} />
         <LogGerakan date={activeLogDate} today={todayKey} onDateChange={changeLogDate} />
+        <ActivityHeatmap selectedDate={activeLogDate} onSelectDate={selectLogDate} />
       </motion.div>
     </motion.div>
   );
