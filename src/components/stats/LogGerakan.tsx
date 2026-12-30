@@ -7,7 +7,7 @@ import { CalendarDays, Check, ChevronLeft, ChevronRight, ListChecks } from "luci
 import { addDaysToKey, keyToLocalDate } from "@/lib/dates";
 import { dailyLogQuery, heatmapQuery } from "@/lib/queries";
 import { cn } from "@/lib/utils";
-import { CATEGORY_COLOR, CATEGORY_LABEL, exerciseDetail, type DailyLogItem } from "@/types";
+import { CATEGORY_COLOR, CATEGORY_LABEL, exerciseDetail, heatmapCount, type DailyLogItem } from "@/types";
 
 const MAX_DAYS_BACK = 370;
 const STRIP_LENGTH = 7;
@@ -286,7 +286,7 @@ export function LogGerakan({ date, today, onDateChange }: Props) {
         {days.map((key) => {
           const d = keyToLocalDate(key);
           const selected = key === date;
-          const hasActivity = (heatmap?.[key] ?? 0) > 0;
+          const hasActivity = heatmapCount(heatmap, key) > 0;
 
           return (
             <button

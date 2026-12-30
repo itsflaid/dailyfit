@@ -1,6 +1,6 @@
 import { queryOptions, type QueryClient } from "@tanstack/react-query";
 import { getTodayDate } from "@/lib/utils";
-import type { DailyLog, StatsData } from "@/types";
+import type { DailyLog, HeatmapData, StatsData } from "@/types";
 
 export const PROGRESS_MUTATION_KEY = ["daily-progress"];
 
@@ -51,7 +51,7 @@ export const heatmapQuery = queryOptions({
   queryKey: ["heatmap"],
   queryFn: async ({ client }) => {
     await waitForProgressMutations(client);
-    return fetchJson<Record<string, number>>(`/api/stats/heatmap?today=${getTodayDate()}`);
+    return fetchJson<HeatmapData>(`/api/stats/heatmap?today=${getTodayDate()}`);
   },
   staleTime: FIVE_MIN,
 });
