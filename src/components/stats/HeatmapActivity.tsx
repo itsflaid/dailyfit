@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { heatmapQuery } from "@/lib/queries";
 import { keyToLocalDate } from "@/lib/dates";
 import { useToday } from "@/lib/use-today";
+import { CATEGORY_LABEL, heatmapCount, type ExerciseCategory } from "@/types";
 
 const BLAZE_THRESHOLD = 15;
 const LEVEL_COLORS = [
@@ -72,6 +73,7 @@ export function ActivityHeatmap({ selectedDate, onSelectDate }: HeatmapProps) {
     y: number;
   } | null>(null);
 
+  const [category, setCategory] = useState<ExerciseCategory | null>(null);
   const today = useToday();
   const { data: heatmapData, isLoading } = useQuery(heatmapQuery);
 
@@ -103,7 +105,7 @@ export function ActivityHeatmap({ selectedDate, onSelectDate }: HeatmapProps) {
     monthPositions.shift();
   }
 
-  const visibleCounts = weeks.flat().map((date) => heatmapData?.[formatKey(date)] ?? 0);
+  const visibleCounts = weeks.flat().map((date) => heatmapCount(heatmapData, formatKey(date), category));
   const totalChecked = visibleCounts.reduce((a, b) => a + b, 0);
   const activeDays = visibleCounts.filter((v) => v > 0).length;
 
@@ -157,6 +159,24 @@ export function ActivityHeatmap({ selectedDate, onSelectDate }: HeatmapProps) {
             Banyak
           </span>
         </div>
+      </div>
+
+      <div className="flex gap-2 flex-wrap mb-4">
+        {[null, ...(Object.keys(CATEGORY_LABEL) as ExerciseCategory[])].map((value) => (
+          <button
+            key={value ?? "all"}
+            type="button"
+            onClick={() => setCategory(value)}
+            aria-pressed={category === value}
+            className="px-3 py-1.5 rounded-full text-xs font-semibold transition"
+            style={{
+              background: category === value ? "#C41230" : "rgba(0,0,0,0.05)",
+              color: category === value ? "#fff" : "#888",
+            }}
+          >
+            {value ? CATEGORY_LABEL[value] : "All"}
+          </button>
+        ))}
       </div>
 
       {/* Scrollable graph – always fills available width; scrolls only when too narrow */}
@@ -258,7 +278,7 @@ export function ActivityHeatmap({ selectedDate, onSelectDate }: HeatmapProps) {
                 >
                   {week.map((date, di) => {
                     const key = formatKey(date);
-                    const count = heatmapData?.[key] ?? 0;
+                    const count = heatmapCount(heatmapData, key, category);
                     const isBlaze = count >= BLAZE_THRESHOLD;
                     const color = getColor(count);
                     const isToday = key === today;

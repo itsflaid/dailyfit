@@ -60,6 +60,9 @@ export interface DailyLogItem {
   exercise: Exercise;
 }
 
+// tanggal → jumlah gerakan selesai per kategori
+export type HeatmapData = Record<string, Partial<Record<ExerciseCategory, number>>>;
+
 export interface StatsData {
   streak: number;
   previousStreak?: number;
@@ -106,4 +109,11 @@ export function exerciseDetail(ex: Exercise): string {
     return `${ex.reps} reps × ${ex.sets} set`;
   }
   return `${ex.durationSeconds} detik × ${ex.timeSets} set`;
+}
+
+export function heatmapCount(data: HeatmapData | undefined, day: string, category?: ExerciseCategory | null) {
+  const counts = data?.[day];
+  if (!counts) return 0;
+  if (category) return counts[category] ?? 0;
+  return Object.values(counts).reduce((sum, n) => sum + n, 0);
 }

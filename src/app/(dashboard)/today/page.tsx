@@ -9,7 +9,7 @@ import { formatDateLabel } from "@/lib/utils";
 import { dailyLogQuery, fetchJson, PROGRESS_MUTATION_KEY } from "@/lib/queries";
 import { keyToLocalDate } from "@/lib/dates";
 import { useToday } from "@/lib/use-today";
-import { exerciseDetail, CATEGORY_LABEL, type DailyLog, type DailyLogItem, type Exercise, type ExerciseCategory, type Plan, type StatsData } from "@/types";
+import { exerciseDetail, CATEGORY_LABEL, type DailyLog, type DailyLogItem, type Exercise, type ExerciseCategory, type HeatmapData, type Plan, type StatsData } from "@/types";
 
 type StatsSnapshot = [QueryKey, StatsData | undefined][];
 
@@ -129,11 +129,14 @@ function applyStatsDelta(
 }
 
 function applyHeatmapDelta(
-  heatmap: Record<string, number> | undefined,
+  heatmap: HeatmapData | undefined,
   date: string,
+  category: ExerciseCategory,
   delta: number
-): Record<string, number> | undefined {
-  return heatmap ? { ...heatmap, [date]: Math.max(0, (heatmap[date] ?? 0) + delta) } : heatmap;
+): HeatmapData | undefined {
+  if (!heatmap) return heatmap;
+  const count = Math.max(0, (heatmap[date]?.[category] ?? 0) + delta);
+  return { ...heatmap, [date]: { ...heatmap[date], [category]: count } };
 }
 
 export default function TodayPage() {
@@ -191,8 +194,8 @@ export default function TodayPage() {
     );
 
     if (completedDelta !== 0) {
-      qc.setQueryData<Record<string, number>>(["heatmap"], (old) =>
-        applyHeatmapDelta(old, day, completedDelta)
+      qc.setQueryData<HeatmapData>(["heatmap"], (old) =>
+        applyHeatmapDelta(old, day, item.exercise.category, completedDelta)
       );
     }
   };
@@ -277,7 +280,7 @@ export default function TodayPage() {
 
       const previousLog = qc.getQueryData<DailyLog>(["daily", date]);
       const previousStats = qc.getQueriesData<StatsData>({ queryKey: ["stats"] });
-      const previousHeatmap = qc.getQueryData<Record<string, number>>(["heatmap"]);
+      const previousHeatmap = qc.getQueryData<HeatmapData>(["heatmap"]);
       const item = previousLog?.items.find((entry) => entry.id === id);
       const checkedBefore = previousLog?.items.filter((entry) => entry.isChecked).length ?? 0;
 
@@ -305,9 +308,9 @@ export default function TodayPage() {
           )
         );
 
-        qc.setQueryData<Record<string, number>>(
+        qc.setQueryData<HeatmapData>(
           ["heatmap"],
-          (old) => applyHeatmapDelta(old, date, completedDelta)
+          (old) => applyHeatmapDelta(old, date, item.exercise.category, completedDelta)
         );
       }
 

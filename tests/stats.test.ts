@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { addDaysToKey } from "@/lib/dates";
 import { buildHeatmap, buildStats, resolveMonth, resolveToday, type DayRow } from "@/lib/stats";
+import { heatmapCount } from "@/types";
 
 const TODAY = "2026-11-15";
 
@@ -81,7 +82,14 @@ describe("parameter", () => {
 });
 
 describe("buildHeatmap", () => {
-  it("menjumlahkan baris pada tanggal yang sama", () => {
-    expect(buildHeatmap([{ day: TODAY, done: 2 }, { day: TODAY, done: 3 }])).toEqual({ [TODAY]: 5 });
+  it("memisahkan jumlah per kategori di tiap tanggal", () => {
+    const map = buildHeatmap([
+      { day: TODAY, category: "STRENGTH", done: 2 },
+      { day: TODAY, category: "CARDIO", done: 3 },
+    ]);
+    expect(map).toEqual({ [TODAY]: { STRENGTH: 2, CARDIO: 3 } });
+    expect(heatmapCount(map, TODAY)).toBe(5);
+    expect(heatmapCount(map, TODAY, "CARDIO")).toBe(3);
+    expect(heatmapCount(map, TODAY, "BALANCE")).toBe(0);
   });
 });

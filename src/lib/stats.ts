@@ -120,8 +120,11 @@ export function buildStats(
   };
 }
 
-export function buildHeatmap(rows: { day: string; done: number }[]) {
-  const map: Record<string, number> = {};
-  for (const r of rows) map[r.day] = (map[r.day] ?? 0) + r.done;
+export function buildHeatmap(rows: { day: string; category: string; done: number }[]) {
+  const map: Record<string, Record<string, number>> = {};
+  for (const r of rows) {
+    const day = (map[r.day] ??= {});
+    day[r.category] = (day[r.category] ?? 0) + r.done;
+  }
   return map;
 }
