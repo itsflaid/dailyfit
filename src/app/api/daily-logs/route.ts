@@ -33,25 +33,25 @@ export async function POST(req: NextRequest) {
   const dateObj = new Date(date);
   const ids = [...new Set(exerciseIds.filter((v): v is string => typeof v === "string"))];
 
-  const [log, owned, agg] = await Promise.all([
+  const owned = await prisma.exercise.findMany({ where: { id: { in: ids }, userId, deletedAt: null } });
+  const ownedById = new Map(owned.map((e) => [e.id, e]));
+  const valid = ids.flatMap((id) => ownedById.get(id) ?? []);
+  if (valid.length === 0) {
+    return NextResponse.json({ message: "Latihan tidak valid" }, { status: 400 });
+  }
+
+  const [log, agg] = await Promise.all([
     prisma.dailyLog.upsert({
       where: { userId_date: { userId, date: dateObj } },
       create: { userId, date: dateObj },
       update: {},
       select: { id: true },
     }),
-    prisma.exercise.findMany({ where: { id: { in: ids }, userId, deletedAt: null } }),
     prisma.dailyLogItem.aggregate({
       where: { dailyLog: { userId, date: dateObj } },
       _max: { order: true },
     }),
   ]);
-
-  const ownedById = new Map(owned.map((e) => [e.id, e]));
-  const valid = ids.flatMap((id) => ownedById.get(id) ?? []);
-  if (valid.length === 0) {
-    return NextResponse.json({ message: "Latihan tidak valid" }, { status: 400 });
-  }
 
   const base = (agg._max.order ?? -1) + 1;
   const { count } = await prisma.dailyLogItem.createMany({
