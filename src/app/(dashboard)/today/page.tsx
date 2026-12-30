@@ -502,7 +502,8 @@ export default function TodayPage() {
               const isPending = item.id.startsWith("optimistic-");
               return (
               <motion.div
-                key={item.id}
+                // id item berubah dari sementara ke id server, exerciseId tetap (unik per hari).
+                key={item.exerciseId}
                 layout="position"
                 initial={prefersReduced || skipEntrance ? false : { opacity: 0, x: -16 }}
                 animate={{ opacity: item.isChecked ? 0.7 : 1, x: 0 }}
