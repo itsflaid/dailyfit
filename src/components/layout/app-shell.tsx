@@ -28,7 +28,8 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (status === "unauthenticated" && navigator.onLine) window.location.assign("/login");
   }, [status]);
 
-  if (status === "loading") {
+  // update() juga memicu "loading"; layar penuh hanya untuk saat sesi belum ada.
+  if (status === "loading" && !session) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-off">
         <div className="flex items-center gap-2 text-gray-500">
