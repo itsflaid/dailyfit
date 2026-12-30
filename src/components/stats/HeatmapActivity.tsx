@@ -161,14 +161,14 @@ export function ActivityHeatmap({ selectedDate, onSelectDate }: HeatmapProps) {
         </div>
       </div>
 
-      <div className="flex gap-2 flex-wrap mb-4">
+      <div className="flex gap-2 overflow-x-auto scrollbar-hide mb-4">
         {[null, ...(Object.keys(CATEGORY_LABEL) as ExerciseCategory[])].map((value) => (
           <button
             key={value ?? "all"}
             type="button"
             onClick={() => setCategory(value)}
             aria-pressed={category === value}
-            className="px-3 py-1.5 rounded-full text-xs font-semibold transition"
+            className="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition"
             style={{
               background: category === value ? "#C41230" : "rgba(0,0,0,0.05)",
               color: category === value ? "#fff" : "#888",
