@@ -114,7 +114,7 @@ export default async function AuthLayout({
           relative flex flex-col justify-center
           overflow-hidden
           border-t md:border-t-0 md:border-l
-          px-20 py-10
+          px-6 py-10
           sm:px-10
           md:px-[64px] md:py-[52px]
         "
