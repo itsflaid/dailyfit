@@ -114,7 +114,7 @@ function DayPanel({ date, today }: { date: string; today: string }) {
               <div key={i} className="h-10 rounded-xl animate-pulse" style={{ background: "rgba(0,0,0,0.05)" }} />
             ))}
           </div>
-        ) : isError ? (
+        ) : isError && !data ? (
           <div className="py-6 text-center">
             <p className="text-sm" style={{ color: "#888" }}>Gagal memuat log.</p>
             <button
